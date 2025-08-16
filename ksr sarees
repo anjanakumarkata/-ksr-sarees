@@ -1,0 +1,296 @@
+
+import '../styles/globals.css'
+import { CartProvider } from '../context/cart'
+
+export default function App({ Component, pageProps }) {
+  return (
+    <CartProvider>
+      <Component {...pageProps} />
+    </CartProvider>
+  )
+}
+
+
+import Layout from '../components/Layout'
+
+export default function Account(){
+  return (
+    <Layout>
+      <section className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <aside className="bg-white rounded p-4 shadow">Profile • Addresses • Settings</aside>
+        <div className="lg:col-span-3 bg-white rounded p-4 shadow">
+          <h2 className="text-xl font-semibold">Welcome back, KSR Customer</h2>
+          <p className="mt-2 text-sm text-gray-600">View orders, manage addresses and wishlist.</p>
+        </div>
+      </section>
+    </Layout>
+  )
+}
+
+
+
+import Layout from '../components/Layout'
+import { useCart } from '../context/cart'
+import { currency } from '../lib/products'
+import Link from 'next/link'
+
+export default function Cart(){
+  const { lines, subtotal, changeQty, remove } = useCart();
+
+  return (
+    <Layout>
+      <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 bg-white rounded p-4 shadow">
+          <h2 className="text-xl font-semibold">Your Cart</h2>
+          {lines.length === 0 ? (
+            <p className="text-sm text-gray-600 mt-2">Cart is empty.</p>
+          ) : (
+            <ul className="mt-4 space-y-4">
+              {lines.map(l=>(
+                <li key={l.id} className="flex items-center gap-4">
+                  <div className="w-20 h-20 bg-gray-100 rounded overflow-hidden">
+                    <img src={l.product?.image} alt={l.product?.name} className="w-full h-full object-cover" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="font-medium">{l.product?.name}</div>
+                    <div className="text-sm text-gray-600">{currency(l.product?.price || 0)}</div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button onClick={()=>changeQty(l.id, Math.max(1, l.qty-1))} className="px-2 border rounded">-</button>
+                    <input value={l.qty} onChange={(e)=>changeQty(l.id, Number(e.target.value)||1)} className="w-12 text-center border rounded py-1"/>
+                    <button onClick={()=>changeQty(l.id, l.qty+1)} className="px-2 border rounded">+</button>
+                  </div>
+                  <div className="w-24 text-right font-medium">{currency(l.lineTotal)}</div>
+                  <button onClick={()=>remove(l.id)} className="ml-2 text-sm text-red-600">Remove</button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <div className="bg-white rounded p-4 shadow h-fit">
+          <h3 className="font-semibold">Order Summary</h3>
+          <div className="flex items-center justify-between mt-3">
+            <div>Subtotal</div>
+            <div className="font-medium">{currency(subtotal)}</div>
+          </div>
+          <Link href="/checkout" className="mt-4 w-full inline-block text-center px-4 py-2 bg-green-600 text-white rounded">Proceed to Checkout</Link>
+        </div>
+      </section>
+    </Layout>
+  )
+}
+
+import Layout from '../components/Layout'
+import { useCart } from '../context/cart'
+import { currency } from '../lib/products'
+
+export default function Checkout(){
+  const { subtotal } = useCart();
+
+  return (
+    <Layout>
+      <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <form className="lg:col-span-2 bg-white rounded p-4 shadow">
+          <h2 className="text-xl font-semibold">Checkout</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+            <input className="border rounded px-3 py-2" placeholder="Full Name"/>
+            <input className="border rounded px-3 py-2" placeholder="Phone"/>
+            <input className="border rounded px-3 py-2 md:col-span-2" placeholder="Email"/>
+            <input className="border rounded px-3 py-2 md:col-span-2" placeholder="Address"/>
+            <input className="border rounded px-3 py-2" placeholder="City"/>
+            <input className="border rounded px-3 py-2" placeholder="PIN Code"/>
+          </div>
+          <div className="mt-6">
+            <div className="font-medium mb-2">Payment Method</div>
+            <div className="flex flex-col gap-2">
+              <label className="flex items-center gap-2"><input type="radio" name="pay" defaultChecked/> UPI</label>
+              <label className="flex items-center gap-2"><input type="radio" name="pay"/> Card</label>
+              <label className="flex items-center gap-2"><input type="radio" name="pay"/> COD</label>
+            </div>
+          </div>
+          <button type="button" className="mt-6 px-4 py-2 bg-pink-600 text-white rounded">Place Order</button>
+        </form>
+
+        <div className="bg-white rounded p-4 shadow h-fit">
+          <h3 className="font-semibold">Order Summary</h3>
+          <div className="flex items-center justify-between mt-3">
+            <div>Subtotal</div>
+            <div className="font-medium">{currency(subtotal)}</div>
+          </div>
+          <div className="mt-2 text-sm text-gray-600">Shipping will be calculated at checkout.</div>
+        </div>
+      </section>
+    </Layout>
+  )
+}
+
+import Layout from '../components/Layout'
+import { PRODUCTS, currency } from '../lib/products'
+import Link from 'next/link'
+
+export default function Home(){
+  return (
+    <Layout>
+      <section>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+          <div className="lg:col-span-2 bg-amber-100 rounded p-6">
+            <h1 className="text-3xl font-serif mb-2">Traditional Elegance</h1>
+            <p className="mb-4">Handpicked sarees for every occasion — weddings, poojas and parties.</p>
+            <Link href="/shop" className="inline-block px-5 py-2 bg-amber-600 text-white rounded">Shop Now</Link>
+          </div>
+          <aside className="bg-gray-900 text-white p-4 rounded">
+            <h3 className="font-semibold">Today’s Highlights</h3>
+            <ul className="mt-2 list-disc list-inside text-sm">
+              <li>New Kanchipuram arrivals</li>
+              <li>Limited-time BOGO</li>
+              <li>Free shipping over ₹2,999</li>
+            </ul>
+          </aside>
+        </div>
+
+        <h2 className="text-2xl font-serif mt-8 mb-4">Popular Products</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {PRODUCTS.map(p=>(
+            <article key={p.id} className="bg-white rounded shadow p-4">
+              <div className="w-full h-56 bg-gray-100 rounded overflow-hidden">
+                <img src={p.image} alt={p.name} className="w-full h-full object-cover" />
+              </div>
+              <h3 className="mt-2 font-semibold">{p.name}</h3>
+              <div className="mt-2 flex items-center justify-between">
+                <div className="text-lg font-bold">{currency(p.price)}</div>
+                <Link href={`/product/${p.id}`} className="px-3 py-2 border rounded">View</Link>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    </Layout>
+  )
+}
+
+import Layout from '../components/Layout'
+import { PRODUCTS, currency } from '../lib/products'
+import Link from 'next/link'
+
+export default function Offers(){
+  return (
+    <Layout>
+      <section>
+        <div className="bg-white rounded p-4 shadow">
+          <h2 className="text-xl font-semibold">Festival Offers</h2>
+          <p className="text-sm text-gray-600 mt-1">Ashadam & Sravana Masam — special discounts and combos.</p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
+          {PRODUCTS.map(p=>(
+            <article key={p.id} className="bg-white rounded shadow p-4">
+              <div className="w-full h-56 bg-gray-100 rounded overflow-hidden">
+                <img src={p.image} alt={p.name} className="w-full h-full object-cover" />
+              </div>
+              <h3 className="mt-2 font-semibold">{p.name}</h3>
+              <div className="mt-2 flex items-center justify-between">
+                <div>
+                  <div className="text-lg font-bold">{currency(p.price)}</div>
+                  <div className="text-xs text-pink-700">Festival Offer Applied</div>
+                </div>
+                <Link href={`/product/${p.id}`} className="px-3 py-2 border rounded">View</Link>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    </Layout>
+  )
+}
+
+import Layout from '../components/Layout'
+
+export default function Orders(){
+  return (
+    <Layout>
+      <section className="bg-white rounded p-4 shadow">
+        <h2 className="text-xl font-semibold">Order Tracking</h2>
+        <div className="mt-4">
+          <div className="text-sm text-gray-600">Order #KSR12345 • Placed: 10 Aug 2025</div>
+          <div className="mt-3 flex items-center gap-2 text-sm">
+            <span className="px-2 py-1 rounded bg-green-100">Processing</span>
+            <span className="px-2 py-1 rounded bg-gray-100">Shipped</span>
+            <span className="px-2 py-1 rounded bg-gray-100">Out for Delivery</span>
+            <span className="px-2 py-1 rounded bg-gray-100">Delivered</span>
+          </div>
+        </div>
+      </section>
+    </Layout>
+  )
+}
+
+import Layout from '../components/Layout'
+import { PRODUCTS, currency } from '../lib/products'
+import Link from 'next/link'
+import { useMemo, useState } from 'react'
+
+export default function Shop(){
+  const cats = ['All', 'Silk', 'Cotton', 'Party Wear'];
+  const colors = ['All', 'Maroon', 'Gold', 'Green', 'Blue', 'Ivory', 'Black', 'Rose'];
+  const [cat, setCat] = useState('All');
+  const [maxPrice, setMaxPrice] = useState(10000);
+  const [color, setColor] = useState('All');
+
+  const products = useMemo(()=> PRODUCTS.filter(p =>
+    (cat==='All' || p.category===cat) &&
+    (color==='All' || p.colors.includes(color)) &&
+    p.price <= maxPrice
+  ), [cat,color,maxPrice]);
+
+  return (
+    <Layout>
+      <section className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <aside className="lg:col-span-1 bg-white rounded p-4 shadow">
+          <h3 className="font-semibold">Filters</h3>
+          <div className="mt-4">
+            <label className="text-sm">Category</label>
+            <select value={cat} onChange={e=>setCat(e.target.value)} className="mt-1 w-full border rounded px-2 py-2">
+              {cats.map(c => <option key={c} value={c}>{c}</option>)}
+            </select>
+          </div>
+          <div className="mt-4">
+            <label className="text-sm">Max Price: {currency(maxPrice)}</label>
+            <input type="range" min={500} max={10000} step={100} value={maxPrice} onChange={e=>setMaxPrice(Number(e.target.value))} className="w-full" />
+          </div>
+          <div className="mt-4">
+            <label className="text-sm">Color</label>
+            <select value={color} onChange={e=>setColor(e.target.value)} className="mt-1 w-full border rounded px-2 py-2">
+              {colors.map(c => <option key={c} value={c}>{c}</option>)}
+            </select>
+          </div>
+        </aside>
+
+        <div className="lg:col-span-3">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-2xl font-serif">Shop</h2>
+            <div className="text-sm text-gray-600">{products.length} items</div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {products.map(p=>(
+              <article key={p.id} className="bg-white rounded shadow p-4">
+                <div className="w-full h-56 bg-gray-100 rounded overflow-hidden">
+                  <img src={p.image} alt={p.name} className="w-full h-full object-cover" />
+                </div>
+                <h3 className="mt-2 font-semibold">{p.name}</h3>
+                <div className="mt-2 flex items-center justify-between">
+                  <div className="text-lg font-bold">{currency(p.price)}</div>
+                  <Link href={`/product/${p.id}`} className="px-3 py-2 border rounded">View</Link>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    </Layout>
+  )
+}
+
+
+
+
